@@ -1,21 +1,46 @@
 import { useState } from 'react';
 import Header from './components/Header';
+import SearchBar from './components/SearchBar';
 import Sidebar from './components/Sidebar';
 import TaskForm from './components/TaskForm';
 import TaskList from './components/TaskList';
+import TaskModal from './components/TaskModal';
 import TaskStats from './components/TaskStats';
+import {
+  filterTasks,
+  getNavCounts,
+  getTodayDateString,
+} from './utils/taskHelpers';
 
 function App() {
   const [tasks, setTasks] = useState([]);
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  function handleAddTask(text) {
+  const todayStr = getTodayDateString();
+
+  function handleAddTask({ text, priority, category, dueDate }) {
     const newTask = {
       id: crypto.randomUUID(),
       text,
       completed: false,
+      priority: priority || 'Medium',
+      category: category || 'Personal',
+      dueDate: dueDate || '',
     };
 
     setTasks((prevTasks) => [newTask, ...prevTasks]);
+  }
+
+  function handleUpdateTask(taskId, updates) {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === taskId ? { ...task, ...updates } : task
+      )
+    );
   }
 
   function handleToggleTask(taskId) {
@@ -30,34 +55,92 @@ function App() {
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
   }
 
-  const totalCount = tasks.length;
-  const completedCount = tasks.filter((task) => task.completed).length;
-  const pendingCount = totalCount - completedCount;
+  function handleOpenNewModal() {
+    setEditingTask(null);
+    setIsModalOpen(true);
+  }
+
+  function handleOpenEditModal(task) {
+    setEditingTask(task);
+    setIsModalOpen(true);
+  }
+
+  function handleCloseModal() {
+    setIsModalOpen(false);
+    setEditingTask(null);
+  }
+
+  function handleSaveModalTask(taskData) {
+    if (editingTask) {
+      handleUpdateTask(editingTask.id, taskData);
+    } else {
+      handleAddTask(taskData);
+    }
+  }
+
+  function handleResetFilters() {
+    setActiveFilter('all');
+    setSearchQuery('');
+  }
+
+  const navCounts = getNavCounts(tasks, todayStr);
+  const visibleTasks = filterTasks(tasks, activeFilter, searchQuery, todayStr);
+  const hasActiveFilters = activeFilter !== 'all' || searchQuery.trim() !== '';
 
   return (
     <div className="flex min-h-screen bg-[#F7F8F4] text-[#25352D]">
       <Sidebar
-        totalCount={totalCount}
-        pendingCount={pendingCount}
-        completedCount={completedCount}
+        activeFilter={activeFilter}
+        onSelectFilter={setActiveFilter}
+        counts={navCounts}
+        isMobileOpen={isMobileNavOpen}
+        onCloseMobile={() => setIsMobileNavOpen(false)}
       />
 
-      <main className="flex-1 px-4 py-6 sm:px-8 sm:py-10">
+      <main className="flex-1 px-4 py-5 sm:px-8 sm:py-7">
         <div className="mx-auto w-full max-w-2xl">
-          <Header />
-          <TaskStats
-            totalCount={totalCount}
-            pendingCount={pendingCount}
-            completedCount={completedCount}
+          <Header
+            activeFilter={activeFilter}
+            onOpenNewTask={handleOpenNewModal}
+            onOpenMobileNav={() => setIsMobileNavOpen(true)}
           />
+
+          <TaskStats
+            totalCount={navCounts.all}
+            pendingCount={navCounts.pending}
+            completedCount={navCounts.completed}
+          />
+
+          <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <SearchBar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+            />
+          </div>
+
           <TaskForm onAddTask={handleAddTask} />
+
           <TaskList
-            tasks={tasks}
+            tasks={visibleTasks}
+            totalCount={navCounts.all}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
             onToggleTask={handleToggleTask}
+            onEditTask={handleOpenEditModal}
             onDeleteTask={handleDeleteTask}
+            todayStr={todayStr}
           />
         </div>
       </main>
+
+      {isModalOpen && (
+        <TaskModal
+          key={editingTask ? editingTask.id : 'new'}
+          onClose={handleCloseModal}
+          onSave={handleSaveModalTask}
+          editingTask={editingTask}
+        />
+      )}
     </div>
   );
 }

@@ -14,7 +14,12 @@ function TaskForm({ onAddTask }) {
       return;
     }
 
-    onAddTask(trimmedText);
+    onAddTask({
+      text: trimmedText,
+      priority: 'Medium',
+      category: 'Personal',
+      dueDate: '',
+    });
     setTaskText('');
     setErrorMessage('');
   }
@@ -27,38 +32,37 @@ function TaskForm({ onAddTask }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6">
-      <div className="flex flex-col gap-2 rounded-xl border border-[#25352D]/12 bg-white p-1.5 transition-colors duration-150 focus-within:border-[#25352D]/35 sm:flex-row sm:items-center">
-        <div className="flex flex-1 items-center gap-2.5 px-2.5">
+    <form onSubmit={handleSubmit} className="mb-4">
+      <div className="flex items-center gap-2 rounded-xl border border-[#25352D]/12 bg-white p-1 transition-colors duration-150 focus-within:border-[#25352D]/35">
+        <div className="flex flex-1 items-center gap-2 px-2.5">
           <Plus className="h-4 w-4 shrink-0 text-[#777E78]" aria-hidden="true" />
           <label htmlFor="task-input" className="sr-only">
-            New task
+            Quick add task
           </label>
           <input
             id="task-input"
             type="text"
             value={taskText}
             onChange={handleInputChange}
-            placeholder="Add a new task..."
-            className="w-full bg-transparent py-2 text-sm text-[#25352D] placeholder:text-[#777E78] focus:outline-none sm:text-[15px]"
+            placeholder="Quick add a task..."
+            className="w-full bg-transparent py-1.5 text-sm text-[#25352D] placeholder:text-[#777E78] focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#25352D] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1c2922] focus:outline-none focus:ring-2 focus:ring-[#25352D]/30 focus:ring-offset-1"
+          className="shrink-0 cursor-pointer rounded-lg bg-[#DDE8D9]/75 px-3 py-1.5 text-xs font-medium text-[#25352D] transition-colors duration-150 hover:bg-[#DDE8D9] focus:outline-none focus:ring-2 focus:ring-[#25352D]/25 sm:text-sm"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add Task</span>
+          Add
         </button>
       </div>
 
       {errorMessage && (
         <p
           role="alert"
-          className="mt-2 flex items-center gap-1.5 px-1 text-xs text-[#777E78]"
+          className="mt-1.5 flex items-center gap-1.5 px-1 text-xs text-rose-700"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#25352D]" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>{errorMessage}</span>
         </p>
       )}
