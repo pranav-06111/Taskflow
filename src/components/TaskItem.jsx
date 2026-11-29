@@ -1,31 +1,53 @@
+import { Check, Trash2 } from 'lucide-react';
+
 function TaskItem({ task, onToggleTask, onDeleteTask }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-2xs transition-colors hover:border-neutral-300">
-      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          checked={task.completed}
-          onChange={() => onToggleTask(task.id)}
-          className="h-4 w-4 shrink-0 cursor-pointer rounded border-neutral-300 accent-neutral-900"
-        />
-        <span
-          className={`break-words text-sm sm:text-base ${
+    <li
+      className={`group flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-all duration-150 ${
+        task.completed
+          ? 'border-[#25352D]/8 bg-white/75'
+          : 'border-[#25352D]/10 bg-white hover:border-[#25352D]/25'
+      }`}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={task.completed}
+          aria-label={
             task.completed
-              ? 'text-neutral-400 line-through'
-              : 'text-neutral-800'
+              ? `Mark "${task.text}" as pending`
+              : `Mark "${task.text}" as completed`
+          }
+          onClick={() => onToggleTask(task.id)}
+          className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#25352D]/25 ${
+            task.completed
+              ? 'border-[#25352D] bg-[#25352D] text-[#DDE8D9]'
+              : 'border-[#25352D]/25 bg-white hover:border-[#25352D]/50'
+          }`}
+        >
+          {task.completed && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+        </button>
+
+        <span
+          onClick={() => onToggleTask(task.id)}
+          className={`cursor-pointer break-words text-sm transition-colors duration-150 sm:text-[15px] ${
+            task.completed
+              ? 'text-[#777E78] line-through'
+              : 'text-[#25352D]'
           }`}
         >
           {task.text}
         </span>
-      </label>
+      </div>
 
       <button
         type="button"
         onClick={() => onDeleteTask(task.id)}
         aria-label={`Delete "${task.text}"`}
-        className="shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+        className="shrink-0 cursor-pointer rounded-lg p-1.5 text-[#777E78] transition-all duration-150 hover:bg-[#F7F8F4] hover:text-[#25352D] focus:outline-none focus:ring-2 focus:ring-[#25352D]/20 sm:opacity-75 sm:group-hover:opacity-100"
       >
-        Delete
+        <Trash2 className="h-4 w-4" />
       </button>
     </li>
   );

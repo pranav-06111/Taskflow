@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Header from './components/Header';
+import Sidebar from './components/Sidebar';
 import TaskForm from './components/TaskForm';
 import TaskList from './components/TaskList';
 import TaskStats from './components/TaskStats';
@@ -34,20 +35,28 @@ function App() {
   const pendingCount = totalCount - completedCount;
 
   return (
-    <div className="min-h-screen bg-neutral-50 px-4 py-8 text-neutral-900 sm:px-6 sm:py-12">
-      <main className="mx-auto w-full max-w-xl">
-        <Header />
-        <TaskStats
-          totalCount={totalCount}
-          pendingCount={pendingCount}
-          completedCount={completedCount}
-        />
-        <TaskForm onAddTask={handleAddTask} />
-        <TaskList
-          tasks={tasks}
-          onToggleTask={handleToggleTask}
-          onDeleteTask={handleDeleteTask}
-        />
+    <div className="flex min-h-screen bg-[#F7F8F4] text-[#25352D]">
+      <Sidebar
+        totalCount={totalCount}
+        pendingCount={pendingCount}
+        completedCount={completedCount}
+      />
+
+      <main className="flex-1 px-4 py-6 sm:px-8 sm:py-10">
+        <div className="mx-auto w-full max-w-2xl">
+          <Header />
+          <TaskStats
+            totalCount={totalCount}
+            pendingCount={pendingCount}
+            completedCount={completedCount}
+          />
+          <TaskForm onAddTask={handleAddTask} />
+          <TaskList
+            tasks={tasks}
+            onToggleTask={handleToggleTask}
+            onDeleteTask={handleDeleteTask}
+          />
+        </div>
       </main>
     </div>
   );

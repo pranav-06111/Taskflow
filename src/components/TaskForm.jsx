@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AlertCircle, Plus } from 'lucide-react';
 
 function TaskForm({ onAddTask }) {
   const [taskText, setTaskText] = useState('');
@@ -27,28 +28,38 @@ function TaskForm({ onAddTask }) {
 
   return (
     <form onSubmit={handleSubmit} className="mb-6">
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <label htmlFor="task-input" className="sr-only">
-          New task
-        </label>
-        <input
-          id="task-input"
-          type="text"
-          value={taskText}
-          onChange={handleInputChange}
-          placeholder="Add a new task..."
-          className="flex-1 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-500 focus:outline-none sm:text-base"
-        />
+      <div className="flex flex-col gap-2 rounded-xl border border-[#25352D]/12 bg-white p-1.5 transition-colors duration-150 focus-within:border-[#25352D]/35 sm:flex-row sm:items-center">
+        <div className="flex flex-1 items-center gap-2.5 px-2.5">
+          <Plus className="h-4 w-4 shrink-0 text-[#777E78]" aria-hidden="true" />
+          <label htmlFor="task-input" className="sr-only">
+            New task
+          </label>
+          <input
+            id="task-input"
+            type="text"
+            value={taskText}
+            onChange={handleInputChange}
+            placeholder="Add a new task..."
+            className="w-full bg-transparent py-2 text-sm text-[#25352D] placeholder:text-[#777E78] focus:outline-none sm:text-[15px]"
+          />
+        </div>
+
         <button
           type="submit"
-          className="cursor-pointer rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 sm:text-base"
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#25352D] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#1c2922] focus:outline-none focus:ring-2 focus:ring-[#25352D]/30 focus:ring-offset-1"
         >
-          Add Task
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Add Task</span>
         </button>
       </div>
+
       {errorMessage && (
-        <p role="alert" className="mt-2 text-xs text-neutral-600">
-          {errorMessage}
+        <p
+          role="alert"
+          className="mt-2 flex items-center gap-1.5 px-1 text-xs text-[#777E78]"
+        >
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#25352D]" />
+          <span>{errorMessage}</span>
         </p>
       )}
     </form>
