@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import SearchBar from './components/SearchBar';
 import Sidebar from './components/Sidebar';
@@ -11,9 +11,20 @@ import {
   getNavCounts,
   getTodayDateString,
 } from './utils/taskHelpers';
+import { loadTasks, saveTasks } from './utils/taskStorage';
 
 function App() {
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState(() => loadTasks());
+  const isInitialMount = useRef(true);
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
+    saveTasks(tasks);
+  }, [tasks]);
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
