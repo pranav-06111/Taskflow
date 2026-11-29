@@ -13,6 +13,7 @@ function TaskModal({ onClose, onSave, editingTask }) {
   const isEditing = Boolean(editingTask);
 
   useEffect(() => {
+    const previousFocus = document.activeElement;
     const focusTimer = setTimeout(() => {
       titleInputRef.current?.focus();
     }, 10);
@@ -27,6 +28,9 @@ function TaskModal({ onClose, onSave, editingTask }) {
     return () => {
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
     };
   }, [onClose]);
 

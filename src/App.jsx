@@ -15,14 +15,14 @@ import { loadTasks, saveTasks } from './utils/taskStorage';
 
 function App() {
   const [tasks, setTasks] = useState(() => loadTasks());
-  const isInitialMount = useRef(true);
+  const lastSavedTasksRef = useRef(tasks);
 
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
+    if (lastSavedTasksRef.current === tasks) {
       return;
     }
 
+    lastSavedTasksRef.current = tasks;
     saveTasks(tasks);
   }, [tasks]);
   const [activeFilter, setActiveFilter] = useState('all');

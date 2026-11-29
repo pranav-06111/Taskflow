@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
   Briefcase,
   CalendarClock,
@@ -116,6 +117,19 @@ function Sidebar({
   isMobileOpen,
   onCloseMobile,
 }) {
+  useEffect(() => {
+    if (!isMobileOpen) return;
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        onCloseMobile();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileOpen, onCloseMobile]);
+
   return (
     <>
       <aside className="hidden w-60 shrink-0 border-r border-[#25352D]/10 bg-white px-4 py-5 lg:block">
